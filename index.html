@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Práctica de Flexión en Madera</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter y JetBrains Mono para visualizadores -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .font-mono-digital {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .table-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .table-scroll::-webkit-scrollbar-track {
+            background: #0f172a; 
+            border-radius: 4px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-200 flex flex-col p-3 sm:p-5 gap-4">
+
+    <!-- 1. BARRA SUPERIOR COMPACTA: Parámetros de la Probeta -->
+    <header class="bg-slate-900 rounded-xl shadow-lg border border-slate-800 p-4">
+        <div class="flex flex-wrap justify-between items-start sm:items-center gap-3 pb-3 mb-3 border-b border-slate-800">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <!-- Logo oficial UTP (Vector SVG de alta precisión estilo cinta plegada) -->
+                <div class="shrink-0 bg-white rounded-xl px-2.5 py-2 shadow-md border border-slate-700 flex items-center justify-center w-28 sm:w-32 h-16 sm:h-20" title="Universidad Tecnológica de Pereira">
+                    <svg viewBox="0 0 360 220" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <!-- Sombras internas de los dobleces -->
+                            <linearGradient id="sh-top" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#000000" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="sh-left" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#000000" stop-opacity="0.40"/>
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- LETRA U -->
+                        <!-- Tramo vertical izquierdo (verde oliva) -->
+                        <polygon points="10,36 42,4 42,140 10,108" fill="#b4bd1b"/>
+                        <!-- Tramo horizontal inferior (café grisáceo) -->
+                        <polygon points="42,108 118,108 86,140 42,140" fill="#776d5a"/>
+                        <polygon points="42,108 56,108 56,140 42,140" fill="url(#sh-left)"/>
+                        <!-- Tramo vertical derecho de la U (verde oscuro) -->
+                        <polygon points="86,34 118,34 118,108 86,108" fill="#184e42"/>
+                        <polygon points="86,34 118,34 118,50 86,50" fill="url(#sh-top)"/>
+
+                        <!-- CONEXIÓN U - T (Verde esmeralda superior) -->
+                        <polygon points="118,4 186,4 154,34 86,34" fill="#1b9448"/>
+
+                        <!-- LETRA T -->
+                        <!-- Barra superior de la T (azul marino) -->
+                        <polygon points="188,4 256,4 224,34 156,34" fill="#1b3c69"/>
+                        <!-- Tramo vertical de la T (azul medio) -->
+                        <polygon points="156,34 188,34 188,108 156,140" fill="#1778b5"/>
+                        <polygon points="156,34 188,34 188,50 156,50" fill="url(#sh-top)"/>
+
+                        <!-- LETRA P -->
+                        <!-- Barra superior de la P (rojo) -->
+                        <polygon points="262,4 316,4 348,34 230,34" fill="#e11919"/>
+                        <!-- Tramo vertical derecho de la P (naranja) -->
+                        <polygon points="316,34 348,34 348,66 316,96" fill="#ec7a14"/>
+                        <polygon points="316,34 348,34 348,50 316,50" fill="url(#sh-top)"/>
+                        <!-- Tramo horizontal medio de la P (amarillo ocre) -->
+                        <polygon points="262,64 316,64 316,96 262,96" fill="#f1b41c"/>
+                        <polygon points="262,64 276,64 276,96 262,96" fill="url(#sh-left)"/>
+                        <!-- Tramo vertical inferior izquierdo de la P (vinotinto) -->
+                        <polygon points="230,96 262,64 262,108 230,140" fill="#6f172b"/>
+
+                        <!-- TEXTO INSTITUCIONAL INFERIOR -->
+                        <text x="179" y="176" text-anchor="middle" fill="#1e1e1e" font-family="Inter, Arial Narrow, sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5">Universidad Tecnológica</text>
+                        <text x="179" y="210" text-anchor="middle" fill="#1e1e1e" font-family="Inter, Arial Narrow, sans-serif" font-weight="800" font-size="31" letter-spacing="-0.5">de Pereira</text>
+                    </svg>
+                </div>
+
+                <!-- Título e Información Institucional -->
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider bg-amber-950 text-amber-400 border border-amber-800/70 rounded">ASTM D143</span>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-100 tracking-tight">Laboratorio Virtual: Ensayo de Flexión a 3 Puntos</h1>
+                    </div>
+                    <div class="mt-1 space-y-0.5 leading-snug">
+                        <p class="text-xs sm:text-sm font-bold text-slate-200">Universidad Tecnológica de Pereira</p>
+                        <p class="text-xs font-medium text-sky-400">Facultad de Mecánica aplicada</p>
+                        <p class="text-[11px] text-slate-400">Simulador diseñado por: <span class="text-amber-300 font-semibold">Msc. Sebastián Agudelo</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 self-end sm:self-center">
+                <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">ID Probeta:</span>
+                <span id="specimen-id" class="font-mono-digital text-xs font-bold text-amber-400">#MAD-0000</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <!-- Material fijado exclusivamente en Madera -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Material de Ensayo</label>
+                <div class="w-full bg-slate-950 border border-amber-800/50 rounded-lg px-3 py-2 text-amber-300 font-semibold text-sm flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                    <span class="truncate">Madera (Abarco / Chanul)</span>
+                </div>
+            </div>
+
+            <!-- Ancho base b -->
+            <div>
+                <label for="in-b" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Base b [mm]</label>
+                <input type="number" id="in-b" value="40" step="1" min="15" max="120" class="w-full bg-slate-800 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-lg p-2 text-center text-white font-mono-digital text-sm">
+            </div>
+
+            <!-- Altura h -->
+            <div>
+                <label for="in-h" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Altura h [mm]</label>
+                <input type="number" id="in-h" value="40" step="1" min="15" max="120" class="w-full bg-slate-800 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-lg p-2 text-center text-white font-mono-digital text-sm">
+            </div>
+
+            <!-- Distancia entre apoyos L -->
+            <div>
+                <label for="in-l" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Luz entre apoyos L [mm]</label>
+                <input type="number" id="in-l" value="560" step="10" min="200" max="1000" class="w-full bg-slate-800 border border-slate-700 focus:border-amber-500 focus:outline-none rounded-lg p-2 text-center text-white font-mono-digital text-sm">
+            </div>
+
+            <!-- Botón Aplicar Dimensiones / Nueva Probeta -->
+            <div>
+                <button id="btn-apply-new" class="w-full bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-slate-950 font-extrabold py-2 px-3 rounded-lg transition shadow-md text-xs sm:text-sm flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    <span>Aplicar Dimensiones / Nueva Probeta</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL: 2 Columnas en escritorio, apilado en móvil/tablet -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-grow items-start">
+        
+        <!-- 2. MITAD IZQUIERDA (6 columnas): Máquina Universal de Ensayos en Canvas 2D -->
+        <section class="lg:col-span-6 bg-slate-900 rounded-xl shadow-lg border border-slate-800 p-3 sm:p-4 flex flex-col relative h-[500px] sm:h-[560px] lg:h-[600px] overflow-hidden">
+            <div class="w-full flex justify-between items-center mb-2 px-1 shrink-0">
+                <span class="text-xs font-bold text-slate-400 tracking-wider uppercase flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Máquina Universal de Ensayos (UTM-50kN)
+                </span>
+                <span class="text-[11px] font-mono-digital text-slate-500" id="canvas-dim-label">40 × 40 × 560 mm</span>
+            </div>
+            
+            <!-- Banner de alerta compacto únicamente en la parte superior del lienzo -->
+            <div id="alert-overlay" class="hidden absolute top-11 left-3.5 right-3.5 z-20 transition-all duration-200">
+                <div class="bg-slate-950/95 backdrop-blur-md px-3 py-2 rounded-xl shadow-2xl border-2 border-red-600 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="flex h-2.5 w-2.5 relative shrink-0">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
+                        </span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-red-400 uppercase tracking-wider leading-tight">¡Rotura de la Probeta!</h3>
+                            <p class="text-slate-300 text-[10px] leading-tight">Revise <span class="text-red-300 font-semibold">hc</span> y <span class="text-blue-300 font-semibold">ht</span> en el Zoom.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[11px] font-bold font-mono-digital bg-red-950 text-red-300 border border-red-800 px-2 py-0.5 rounded">
+                            P<sub>max</sub> = <span id="alert-load">0.000</span> kN
+                        </span>
+                        <button id="btn-close-alert" title="Cerrar aviso" class="text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg px-2 py-0.5 text-xs font-bold transition">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenedor del Canvas Responsivo con altura fija controlada -->
+            <div id="canvas-wrapper" class="w-full flex-grow min-h-0 relative bg-slate-950 rounded-xl shadow-inner overflow-hidden border border-slate-800">
+                <canvas id="sim-canvas" class="w-full h-full block"></canvas>
+            </div>
+        </section>
+
+        <!-- 3. MITAD DERECHA (6 columnas): Panel de Control, Visualizadores y Tabla -->
+        <section class="lg:col-span-6 flex flex-col gap-4 lg:h-[600px]">
+            
+            <!-- Visualizadores Digitales Tipo Laboratorio -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- Fuerza Aplicada P (kN, 3 decimales) -->
+                <div class="bg-black p-3.5 rounded-xl shadow-inner border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-red-600/70"></div>
+                    <span class="text-slate-400 text-[11px] font-bold uppercase tracking-widest mb-1">Fuerza Aplicada (P)</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="disp-load" class="text-2xl sm:text-3xl font-mono-digital font-bold text-red-500">0.000</span>
+                        <span class="text-slate-400 font-mono-digital text-xs font-bold">kN</span>
+                    </div>
+                    <span class="text-[10px] font-mono-digital text-slate-500 mt-0.5">Celda de carga</span>
+                </div>
+
+                <!-- Deflexión Central δ (mm, 2 decimales) -->
+                <div class="bg-black p-3.5 rounded-xl shadow-inner border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-sky-500/70"></div>
+                    <span class="text-slate-400 text-[11px] font-bold uppercase tracking-widest mb-1">Deflexión Central (δ)</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="disp-deflection" class="text-2xl sm:text-3xl font-mono-digital font-bold text-sky-400">0.00</span>
+                        <span class="text-slate-400 font-mono-digital text-xs font-bold">mm</span>
+                    </div>
+                    <span class="text-[10px] font-mono-digital text-slate-500 mt-0.5">LVDT Centro de luz</span>
+                </div>
+
+                <!-- Estado del Ensayo -->
+                <div class="bg-black p-3.5 rounded-xl shadow-inner border border-slate-800 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div id="status-bar" class="absolute top-0 left-0 w-full h-1 bg-emerald-500/70"></div>
+                    <span class="text-slate-400 text-[11px] font-bold uppercase tracking-widest mb-1">Estado del Ensayo</span>
+                    <span id="disp-status" class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-emerald-400 text-center">Listo / En Cero</span>
+                    <span id="disp-phase" class="text-[10px] font-mono-digital text-slate-500 mt-1">Sin carga aplicada</span>
+                </div>
+            </div>
+
+            <!-- Botones de Control de Carga en kN -->
+            <div class="bg-slate-900 rounded-xl shadow-lg border border-slate-800 p-4">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex justify-between items-center">
+                    <span>Control Hidráulico de Carga</span>
+                    <span class="text-slate-500 font-normal">Seleccione incremento</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Incremento fino +0.25 kN -->
+                    <button id="btn-load-fine" class="bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold py-3.5 px-3 rounded-xl shadow-lg transition flex flex-col items-center justify-center gap-0.5">
+                        <span class="text-base sm:text-lg font-mono-digital font-extrabold">+0.25 kN</span>
+                        <span class="text-[10px] uppercase tracking-wider text-rose-100 opacity-90">Válvula Caudal Fino</span>
+                    </button>
+
+                    <!-- Incremento estándar +0.50 kN -->
+                    <button id="btn-load-std" class="bg-red-700 hover:bg-red-600 active:scale-95 text-white font-bold py-3.5 px-3 rounded-xl shadow-lg transition flex flex-col items-center justify-center gap-0.5">
+                        <span class="text-base sm:text-lg font-mono-digital font-extrabold">+0.50 kN</span>
+                        <span class="text-[10px] uppercase tracking-wider text-red-100 opacity-90">Válvula Caudal Medio</span>
+                    </button>
+
+                    <!-- Nueva Probeta / Reiniciar -->
+                    <button id="btn-reset" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-slate-200 font-bold py-3.5 px-3 rounded-xl shadow transition flex flex-col items-center justify-center gap-0.5">
+                        <span class="text-xs sm:text-sm font-bold">Nueva Probeta</span>
+                        <span class="text-[10px] uppercase tracking-wider text-amber-400">Reiniciar Ensayo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla de Registro de Datos en Tiempo Real -->
+            <div class="bg-slate-900 rounded-xl shadow-lg border border-slate-800 overflow-hidden flex flex-col flex-grow min-h-[240px]">
+                <div class="bg-slate-950 border-b border-slate-800 px-4 py-2.5 flex justify-between items-center">
+                    <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Registro de Datos Experimentales</span>
+                    <span id="row-counter" class="text-[11px] font-mono-digital text-slate-500">0 lecturas</span>
+                </div>
+                
+                <!-- Encabezado de columnas -->
+                <div class="bg-slate-900/90 border-b border-slate-800 px-4 py-2 font-bold text-slate-400 grid grid-cols-3 text-center uppercase text-[11px] tracking-wider">
+                    <span>Paso</span>
+                    <span>Carga P (kN)</span>
+                    <span>Deflexión δ (mm)</span>
+                </div>
+
+                <!-- Cuerpo scrolleable -->
+                <div class="overflow-y-auto table-scroll flex-grow bg-slate-950/50 max-h-[260px]" id="data-table-container">
+                    <table class="w-full text-center text-slate-300">
+                        <tbody id="data-table-body" class="divide-y divide-slate-800/80 font-mono-digital text-sm">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Botón Descargar Tabla CSV -->
+                <div class="p-3 bg-slate-900 border-t border-slate-800">
+                    <button id="btn-csv" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold py-3 px-4 rounded-xl transition shadow-md flex items-center justify-center gap-2 text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>Descargar Tabla CSV (para Excel)</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Caja de notificación no intrusiva para mensajes del sistema -->
+    <div id="toast-msg" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 border border-slate-600 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium transition-opacity duration-300"></div>
+
+    <script>
+        // =========================================================================
+        // 1. ESTADO GLOBAL Y PARÁMETROS DEL MODELO FÍSICO CALIBRADO (MADERA)
+        // =========================================================================
+        const state = {
+            b: 40,          // mm
+            h: 40,          // mm
+            L: 560,         // mm
+
+            refB: 40,
+            refH: 40,
+            refL: 560,
+            refPR: 6.85,    // Carga máxima experimental según gráfica real (~6.85 kN)
+
+            stepCount: 0,
+            P_kN: 0,
+            deflection_mm: 0,
+            failed: false,
+            softeningStep: 0,        // 0: ascendente, 1..4: meseta con micro-caída y caída final al 70%
+            peakReached_kN: 0,       // Carga pico máxima registrada (Punto 1: Máximo)
+            data: [],
+
+            specimenId: '',
+            stiffnessFactor: 1.0,    // Variación natural de rigidez de la madera (±5%)
+            seatingOffset: 0.0,      // Variación en el asentamiento inicial (±0.05 mm)
+            failureLoad_kN: 6.85,    // Carga máxima P_max para esta probeta (±0.20 kN)
+            compRatio: 0.70          // Relación de zona comprimida (70% superior / 30% inferior)
+        };
+
+        // =========================================================================
+        // 2. REFERENCIAS AL DOM Y UTILIDADES
+        // =========================================================================
+        const canvas = document.getElementById('sim-canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        const inputs = {
+            b: document.getElementById('in-b'),
+            h: document.getElementById('in-h'),
+            l: document.getElementById('in-l')
+        };
+
+        const displays = {
+            specimenId: document.getElementById('specimen-id'),
+            canvasDim: document.getElementById('canvas-dim-label'),
+            load: document.getElementById('disp-load'),
+            deflection: document.getElementById('disp-deflection'),
+            status: document.getElementById('disp-status'),
+            phase: document.getElementById('disp-phase'),
+            statusBar: document.getElementById('status-bar'),
+            tableBody: document.getElementById('data-table-body'),
+            tableContainer: document.getElementById('data-table-container'),
+            rowCounter: document.getElementById('row-counter'),
+            alertOverlay: document.getElementById('alert-overlay'),
+            alertLoad: document.getElementById('alert-load'),
+            toast: document.getElementById('toast-msg')
+        };
+
+        const buttons = {
+            applyNew: document.getElementById('btn-apply-new'),
+            loadFine: document.getElementById('btn-load-fine'),
+            loadStd: document.getElementById('btn-load-std'),
+            reset: document.getElementById('btn-reset'),
+            csv: document.getElementById('btn-csv'),
+            closeAlert: document.getElementById('btn-close-alert')
+        };
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            displays.toast.textContent = msg;
+            displays.toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                displays.toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        // =========================================================================
+        // 3. GENERACIÓN DE VARIABILIDAD Y MODELO EXPERIMENTAL CALIBRADO
+        // =========================================================================
+        function generateSpecimenVariability() {
+            const randNum = Math.floor(1000 + Math.random() * 9000);
+            state.specimenId = `#MAD-${randNum}`;
+            displays.specimenId.textContent = state.specimenId;
+
+            state.stiffnessFactor = 0.95 + Math.random() * 0.10;
+            state.seatingOffset = (Math.random() - 0.5) * 0.10;
+
+            const geomStrengthRatio = ((state.b * Math.pow(state.h, 2)) / state.L) /
+                                      ((state.refB * Math.pow(state.refH, 2)) / state.refL);
+
+            const basePR = state.refPR * geomStrengthRatio;
+            const ruptureJitter = (Math.random() - 0.5) * 0.40 * geomStrengthRatio;
+            state.failureLoad_kN = Math.max(0.45, basePR + ruptureJitter);
+
+            state.compRatio = 0.67 + Math.random() * 0.06;
+        }
+
+        /**
+         * Curva maestra calibrada exactamente a la gráfica experimental de laboratorio:
+         * - Tramo elástico lineal hasta LOP (~4.1 kN @ ~2.4 mm)
+         * - Curvatura progresiva no lineal desde 4.1 kN hasta P_max (~6.85 kN @ ~6.2 mm)
+         * - Variación aleatoria de lectura de ±0.10 mm en cada punto
+         */
+        function evaluateExperimentalDeflection(P_kN) {
+            if (P_kN <= 0) return 0;
+
+            const geomStiffnessRatio = ((state.b * Math.pow(state.h, 3)) / Math.pow(state.L, 3)) /
+                                       ((state.refB * Math.pow(state.refH, 3)) / Math.pow(state.refL, 3));
+
+            const geomStrengthRatio = ((state.b * Math.pow(state.h, 2)) / state.L) /
+                                      ((state.refB * Math.pow(state.refH, 2)) / state.refL);
+
+            const P_eq = P_kN / geomStrengthRatio;
+
+            // 1. Tramo elástico lineal hasta LOP (~4.1 kN => ~2.40 mm => 0.585 mm/kN)
+            const linearSlopeInv = 0.585 / state.stiffnessFactor;
+            const linear_std = P_eq * linearSlopeInv;
+
+            // 2. Transición plástica desde LOP (4.10 kN) hasta Punto 1 Máximo (6.85 kN @ ~6.20 mm)
+            let plastic_std = 0;
+            let activeNoise = 0;
+            if (P_eq > 4.10) {
+                const excess = P_eq - 4.10;
+                plastic_std = 0.415 * Math.pow(excess, 1.65);
+                // Variación aleatoria de lectura en zona no lineal (±0.10 mm)
+                activeNoise = (Math.random() - 0.5) * 0.20;
+            } else {
+                // Micro-variación mínima en zona elástica (±0.02 mm) para mantener alta linealidad (R² ≈ 0.999)
+                activeNoise = (Math.random() - 0.5) * 0.04;
+            }
+
+            const baseDeflection = ((linear_std + plastic_std) * (geomStrengthRatio / geomStiffnessRatio)) +
+                state.seatingOffset;
+
+            return Math.max(0.05, baseDeflection + activeNoise);
+        }
+
+        /**
+         * Comportamiento post-máximo (entre Punto 1: Máximo y Punto 2: Final 70%):
+         * 1. Meseta con ligera caída local (~96% de Pmax cerca de 7.15 mm) por rotura de fibra externa
+         * 2. Recuperación en meseta (~99% de Pmax cerca de 8.40 mm)
+         * 3. Sostenimiento previo al colapso (~98.5% de Pmax cerca de 9.15 mm)
+         * 4. Caída súbita al 70% de Pmax (~9.28 mm) -> Criterio estándar de parada de ensayo
+         */
+        function evaluatePostPeakStep(stepIndex) {
+            const geomStiffnessRatio = ((state.b * Math.pow(state.h, 3)) / Math.pow(state.L, 3)) /
+                                       ((state.refB * Math.pow(state.refH, 3)) / Math.pow(state.refL, 3));
+            const geomStrengthRatio = ((state.b * Math.pow(state.h, 2)) / state.L) /
+                                      ((state.refB * Math.pow(state.refH, 2)) / state.refL);
+            const geomDeflScale = geomStrengthRatio / geomStiffnessRatio;
+
+            const noise = (Math.random() - 0.5) * 0.16;
+
+            const postPeakProfile = [
+                { loadFactor: 0.962, defl_std: 7.15 }, // Pequeña caída por desgarro local de fibra
+                { loadFactor: 0.992, defl_std: 8.40 }, // Redistribución y meseta estable
+                { loadFactor: 0.985, defl_std: 9.15 }, // Límite de meseta antes de rotura súbita
+                { loadFactor: 0.700, defl_std: 9.28 }  // Punto 2: Caída vertical al 70% (Fractura)
+            ];
+
+            const point = postPeakProfile[stepIndex - 1];
+            const droppedLoad = +(state.peakReached_kN * point.loadFactor).toFixed(3);
+            const increasedDefl = +Math.max(
+                state.deflection_mm + 0.12,
+                point.defl_std * geomDeflScale + state.seatingOffset + noise
+            ).toFixed(2);
+
+            return {
+                load: droppedLoad,
+                deflection: increasedDefl,
+                isTotalFracture: stepIndex >= postPeakProfile.length
+            };
+        }
+
+        // =========================================================================
+        // 4. LÓGICA DE CONTROL DEL ENSAYO (INCREMENTOS DE +0.25 kN Y +0.50 kN)
+        // =========================================================================
+        function applyLoadIncrement(increment_kN) {
+            if (state.failed) {
+                showToast('La probeta ya falló. Presione "Nueva Probeta" para iniciar otro ensayo.');
+                return;
+            }
+
+            state.stepCount += 1;
+
+            if (state.softeningStep === 0) {
+                const candidateP = +(state.P_kN + increment_kN).toFixed(3);
+
+                if (candidateP >= state.failureLoad_kN) {
+                    // Se alcanza el Punto 1: Carga Máxima P_max
+                    state.P_kN = +state.failureLoad_kN.toFixed(3);
+                    state.peakReached_kN = state.P_kN;
+                    state.deflection_mm = +evaluateExperimentalDeflection(state.P_kN).toFixed(2);
+                    state.softeningStep = 1;
+                    updateStatusUI('peak');
+                } else {
+                    state.P_kN = candidateP;
+                    const newDefl = evaluateExperimentalDeflection(state.P_kN);
+                    state.deflection_mm = +Math.max(state.deflection_mm + 0.05, newDefl).toFixed(2);
+
+                    const ratio = state.P_kN / state.failureLoad_kN;
+                    if (ratio < 0.60) {
+                        updateStatusUI('elastic');
+                    } else {
+                        updateStatusUI('yielding');
+                    }
+                }
+            } else {
+                // Rama post-máximo: meseta con micro-caída y caída final al 70%
+                const postResult = evaluatePostPeakStep(state.softeningStep);
+                state.P_kN = postResult.load;
+                state.deflection_mm = postResult.deflection;
+
+                if (postResult.isTotalFracture) {
+                    triggerFracture();
+                } else {
+                    state.softeningStep += 1;
+                    updateStatusUI('softening');
+                }
+            }
+
+            recordDataPoint(state.stepCount, state.P_kN, state.deflection_mm);
+            updateDisplays();
+            drawSimulation();
+        }
+
+        function triggerFracture() {
+            state.failed = true;
+            buttons.loadFine.disabled = true;
+            buttons.loadStd.disabled = true;
+            buttons.loadFine.classList.add('opacity-40', 'cursor-not-allowed');
+            buttons.loadStd.classList.add('opacity-40', 'cursor-not-allowed');
+
+            updateStatusUI('failed');
+            displays.alertLoad.textContent = state.peakReached_kN.toFixed(3);
+            displays.alertOverlay.classList.remove('hidden');
+        }
+
+        function updateStatusUI(mode) {
+            if (mode === 'zero') {
+                displays.status.textContent = 'Listo / En Cero';
+                displays.status.className = 'text-sm sm:text-base font-extrabold uppercase tracking-wide text-emerald-400 text-center';
+                displays.phase.textContent = 'Sin carga aplicada';
+                displays.statusBar.className = 'absolute top-0 left-0 w-full h-1 bg-emerald-500/70';
+            } else if (mode === 'elastic') {
+                displays.status.textContent = 'Zona Elástica';
+                displays.status.className = 'text-sm sm:text-base font-extrabold uppercase tracking-wide text-sky-400 text-center';
+                displays.phase.textContent = 'Comportamiento lineal (LOP)';
+                displays.statusBar.className = 'absolute top-0 left-0 w-full h-1 bg-sky-500/70';
+            } else if (mode === 'yielding') {
+                displays.status.textContent = 'Transición Plástica';
+                displays.status.className = 'text-sm sm:text-base font-extrabold uppercase tracking-wide text-amber-400 text-center';
+                displays.phase.textContent = 'Fluencia previa a Pmax';
+                displays.statusBar.className = 'absolute top-0 left-0 w-full h-1 bg-amber-500/70';
+            } else if (mode === 'peak') {
+                displays.status.textContent = 'Carga Máxima (P1)';
+                displays.status.className = 'text-sm sm:text-base font-extrabold uppercase tracking-wide text-orange-400 text-center';
+                displays.phase.textContent = 'Inicio de meseta / desgarro';
+                displays.statusBar.className = 'absolute top-0 left-0 w-full h-1 bg-orange-500/80';
+            } else if (mode === 'softening') {
+                displays.status.textContent = 'Meseta / Falla';
+                displays.status.className = 'text-sm sm:text-base font-extrabold uppercase tracking-wide text-rose-400 text-center';
+                displays.phase.textContent = 'Aumento de δ previo al 70%';
+                displays.statusBar.className = 'absolute top-0 left-0 w-full h-1 bg-rose-500/80';
+            } else if (mode === 'failed') {
+                displays.status.textContent = 'Fractura Total (70%)';
+                displays.status.className = 'text-sm sm:text-base font-extrabold uppercase tracking-wide text-red-500 text-center';
+                displays.phase.textContent = 'Rotura de fibras completada';
+                displays.statusBar.className = 'absolute top-0 left-0 w-full h-1 bg-red-600';
+            }
+        }
+
+        function recordDataPoint(step, P, delta) {
+            state.data.push({ step, P, delta });
+            const tr = document.createElement('tr');
+            if (state.failed) {
+                tr.className = 'bg-red-950/40 text-red-300 font-bold';
+            } else if (state.softeningStep > 0) {
+                tr.className = 'bg-amber-950/30 text-amber-200';
+            } else {
+                tr.className = 'hover:bg-slate-800/40 transition-colors';
+            }
+            tr.innerHTML = `
+                <td class="py-2 px-3 text-slate-500">${step}</td>
+                <td class="py-2 px-3">${P.toFixed(3)}</td>
+                <td class="py-2 px-3">${delta.toFixed(2)}</td>
+            `;
+            displays.tableBody.appendChild(tr);
+            displays.tableContainer.scrollTop = displays.tableContainer.scrollHeight;
+            displays.rowCounter.textContent = `${state.data.length} lectura${state.data.length === 1 ? '' : 's'}`;
+        }
+
+        function updateDisplays() {
+            displays.load.textContent = state.P_kN.toFixed(3);
+            displays.deflection.textContent = state.deflection_mm.toFixed(2);
+        }
+
+        function resetSimulation(applyNewDimensions = false) {
+            if (applyNewDimensions) {
+                const newB = parseFloat(inputs.b.value);
+                const newH = parseFloat(inputs.h.value);
+                const newL = parseFloat(inputs.l.value);
+
+                if (isNaN(newB) || newB < 15 || newB > 120 ||
+                    isNaN(newH) || newH < 15 || newH > 120 ||
+                    isNaN(newL) || newL < 200 || newL > 1000) {
+                    showToast('Dimensiones fuera de rango (b, h: 15-120 mm; L: 200-1000 mm).');
+                    return;
+                }
+                state.b = newB;
+                state.h = newH;
+                state.L = newL;
+            }
+
+            state.stepCount = 0;
+            state.P_kN = 0;
+            state.deflection_mm = 0;
+            state.failed = false;
+            state.softeningStep = 0;
+            state.peakReached_kN = 0;
+            state.data = [];
+
+            generateSpecimenVariability();
+
+            displays.canvasDim.textContent = `${state.b} × ${state.h} × ${state.L} mm`;
+            displays.tableBody.innerHTML = '';
+            displays.rowCounter.textContent = '1 lectura';
+            displays.alertOverlay.classList.add('hidden');
+
+            buttons.loadFine.disabled = false;
+            buttons.loadStd.disabled = false;
+            buttons.loadFine.classList.remove('opacity-40', 'cursor-not-allowed');
+            buttons.loadStd.classList.remove('opacity-40', 'cursor-not-allowed');
+
+            updateStatusUI('zero');
+            updateDisplays();
+
+            recordDataPoint(0, 0.000, 0.00);
+            drawSimulation();
+        }
+
+        function exportToCSV() {
+            if (state.data.length === 0) {
+                showToast('No hay datos registrados para exportar.');
+                return;
+            }
+
+            let csvContent = "Paso,Carga_kN,Deflexion_mm\n";
+            state.data.forEach(row => {
+                csvContent += `${row.step},${row.P.toFixed(3)},${row.delta.toFixed(2)}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const cleanId = state.specimenId.replace('#', '');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Ensayo_Flexion_${cleanId}_${state.b}x${state.h}x${state.L}mm.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Archivo CSV descargado (${state.data.length} puntos).`);
+        }
+
+        // =========================================================================
+        // 5. MOTOR DE RENDERIZADO 2D DE LA MÁQUINA UNIVERSAL Y FRACTURA
+        // =========================================================================
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawSimulation();
+        }
+
+        function drawSimulation() {
+            const w = wrapper.clientWidth;
+            const h = wrapper.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const baseY = h * 0.68;
+            const topCrossheadY = h * 0.14;
+
+            // Cuadrícula técnica de fondo
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            const gridStep = 24;
+            for (let gx = 0; gx < w; gx += gridStep) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += gridStep) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+
+            // Dimensiones visuales escaladas
+            const maxSpanPx = Math.min(w * 0.72, 460);
+            const spanPx = maxSpanPx * (0.65 + 0.35 * ((state.L - 200) / 800));
+            const leftSupportX = cx - spanPx / 2;
+            const rightSupportX = cx + spanPx / 2;
+            const beamOverhang = 24;
+            const beamThicknessPx = Math.max(18, Math.min(42, state.h * 0.65));
+
+            // Deflexión visual amplificada para apreciación clara
+            const visualDeflPx = Math.min(spanPx * 0.24, state.deflection_mm * 5.2);
+
+            // ---------------------------------------------------------------------
+            // A. ESTRUCTURA DE LA MÁQUINA UNIVERSAL DE ENSAYOS (COLUMNAS Y BANCADA)
+            // ---------------------------------------------------------------------
+            const colOffset = spanPx / 2 + 52;
+            const colWidth = 16;
+
+            // Columnas roscadas laterales
+            [-1, 1].forEach(side => {
+                const colX = cx + side * colOffset - colWidth / 2;
+                const gradCol = ctx.createLinearGradient(colX, 0, colX + colWidth, 0);
+                gradCol.addColorStop(0, '#334155');
+                gradCol.addColorStop(0.5, '#94a3b8');
+                gradCol.addColorStop(1, '#1e293b');
+                ctx.fillStyle = gradCol;
+                ctx.fillRect(colX, topCrossheadY - 12, colWidth, baseY - topCrossheadY + 34);
+
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+                ctx.lineWidth = 1;
+                for (let ty = topCrossheadY; ty < baseY + 12; ty += 6) {
+                    ctx.beginPath();
+                    ctx.moveTo(colX, ty);
+                    ctx.lineTo(colX + colWidth, ty);
+                    ctx.stroke();
+                }
+            });
+
+            // Travesaño superior fijo
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - colOffset - 22, topCrossheadY - 18, (colOffset + 22) * 2, 26, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bancada inferior rígida
+            const bedY = baseY + 26;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#334155';
+            ctx.beginPath();
+            ctx.roundRect(cx - colOffset - 28, bedY, (colOffset + 28) * 2, 28, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // ---------------------------------------------------------------------
+            // B. APOYOS DE RODILLO INFERIORES
+            // ---------------------------------------------------------------------
+            [leftSupportX, rightSupportX].forEach((sx, idx) => {
+                ctx.fillStyle = '#334155';
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(sx - 16, bedY);
+                ctx.lineTo(sx + 16, bedY);
+                ctx.lineTo(sx + 10, baseY + 8);
+                ctx.lineTo(sx - 10, baseY + 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(sx, baseY + 4, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(idx === 0 ? 'Apoyo A' : 'Apoyo B', sx, bedY + 18);
+            });
+
+            // Cota de Luz L entre apoyos
+            const dimLineY = bedY + 42;
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(leftSupportX, dimLineY);
+            ctx.lineTo(rightSupportX, dimLineY);
+            ctx.moveTo(leftSupportX, dimLineY - 4);
+            ctx.lineTo(leftSupportX, dimLineY + 4);
+            ctx.moveTo(rightSupportX, dimLineY - 4);
+            ctx.lineTo(rightSupportX, dimLineY + 4);
+            ctx.stroke();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Luz L = ${state.L} mm`, cx, dimLineY + 14);
+
+            // ---------------------------------------------------------------------
+            // C. PROBETA DE MADERA (ELÁSTICA O FRACTURADA CON ASTILLAMIENTO)
+            // ---------------------------------------------------------------------
+            const beamTopAtSupports = baseY - beamThicknessPx;
+
+            if (!state.failed) {
+                drawIntactWoodBeam(cx, leftSupportX, rightSupportX, beamOverhang, beamTopAtSupports, beamThicknessPx, visualDeflPx);
+            } else {
+                drawFracturedWoodBeam(cx, leftSupportX, rightSupportX, beamOverhang, beamTopAtSupports, beamThicknessPx, visualDeflPx, w, h);
+            }
+
+            // ---------------------------------------------------------------------
+            // D. CABEZAL MÓVIL SUPERIOR, CELDA DE CARGA Y PUNZÓN CENTRAL
+            // ---------------------------------------------------------------------
+            const punchTipY = beamTopAtSupports + visualDeflPx;
+            const movingHeadY = Math.max(topCrossheadY + 28, punchTipY - 62);
+
+            // Vástago hidráulico
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(cx - 12, topCrossheadY + 8, 24, movingHeadY - topCrossheadY - 8);
+
+            // Cabezal móvil
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - colOffset + 10, movingHeadY, (colOffset - 10) * 2, 20, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Celda de carga cilíndrica
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - 22, movingHeadY + 20, 44, 18, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Punzón aplicador de carga
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.moveTo(cx - 11, movingHeadY + 38);
+            ctx.lineTo(cx + 11, movingHeadY + 38);
+            ctx.lineTo(cx + 6, punchTipY - 5);
+            ctx.arc(cx, punchTipY - 5, 6, 0, Math.PI, false);
+            ctx.closePath();
+            ctx.fill();
+
+            // Vector de Fuerza P
+            if (state.P_kN > 0) {
+                const arrowTop = movingHeadY - 26;
+                const arrowBot = movingHeadY - 4;
+                ctx.strokeStyle = '#ef4444';
+                ctx.fillStyle = '#ef4444';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx, arrowTop);
+                ctx.lineTo(cx, arrowBot);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(cx, arrowBot + 3);
+                ctx.lineTo(cx - 6, arrowBot - 6);
+                ctx.lineTo(cx + 6, arrowBot - 6);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.font = 'bold 12px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`P = ${state.P_kN.toFixed(3)} kN`, cx + 12, arrowTop + 14);
+            }
+
+            // Indicador de deflexión δ en tiempo real
+            if (state.deflection_mm > 0) {
+                const refLineY = beamTopAtSupports + beamThicknessPx / 2;
+                const currMidY = refLineY + visualDeflPx;
+
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(leftSupportX, refLineY);
+                ctx.lineTo(rightSupportX, refLineY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(cx + 18, refLineY);
+                ctx.lineTo(cx + 18, currMidY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`δ = ${state.deflection_mm.toFixed(2)} mm`, cx + 24, (refLineY + currMidY) / 2 + 4);
+            }
+        }
+
+        function drawIntactWoodBeam(cx, leftX, rightX, overhang, topY, thick, defl) {
+            const startX = leftX - overhang;
+            const endX = rightX + overhang;
+            const span = rightX - leftX;
+            const segments = 60;
+
+            function getBeamY(x) {
+                const u = (x - leftX) / span;
+                if (u <= 0) {
+                    const slope0 = 3.0 * defl;
+                    return topY + u * slope0;
+                } else if (u >= 1) {
+                    const slope1 = -3.0 * defl;
+                    return topY + (u - 1) * slope1;
+                } else {
+                    const xi = u <= 0.5 ? u : (1 - u);
+                    const shape = (3 * xi - 4 * Math.pow(xi, 3));
+                    return topY + defl * shape;
+                }
+            }
+
+            const woodGrad = ctx.createLinearGradient(0, topY, 0, topY + thick + defl);
+            woodGrad.addColorStop(0, '#d97706');
+            woodGrad.addColorStop(0.5, '#b45309');
+            woodGrad.addColorStop(1, '#78350f');
+
+            ctx.fillStyle = woodGrad;
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.5;
+
+            ctx.beginPath();
+            for (let i = 0; i <= segments; i++) {
+                const x = startX + (endX - startX) * (i / segments);
+                const y = getBeamY(x);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            for (let i = segments; i >= 0; i--) {
+                const x = startX + (endX - startX) * (i / segments);
+                const y = getBeamY(x) + thick;
+                ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Vetas longitudinales de la madera
+            ctx.strokeStyle = 'rgba(69, 26, 3, 0.35)';
+            ctx.lineWidth = 1;
+            [0.25, 0.5, 0.75].forEach(frac => {
+                ctx.beginPath();
+                for (let i = 0; i <= segments; i++) {
+                    const x = startX + (endX - startX) * (i / segments);
+                    const y = getBeamY(x) + thick * frac;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            });
+        }
+
+        function drawFracturedWoodBeam(cx, leftX, rightX, overhang, topY, thick, defl, canvasW, canvasH) {
+            const neutralFrac = state.compRatio;
+            const splitY = thick * neutralFrac;
+            const dropAngle = 0.14;
+
+            // Mitad izquierda caída
+            ctx.save();
+            ctx.translate(leftX, topY + thick);
+            ctx.rotate(dropAngle);
+            drawWoodHalf(-overhang, -thick, (cx - leftX), thick, splitY, 'left');
+            ctx.restore();
+
+            // Mitad derecha caída
+            ctx.save();
+            ctx.translate(rightX, topY + thick);
+            ctx.rotate(-dropAngle);
+            drawWoodHalf(-(rightX - cx), -thick, (rightX - cx) + overhang, thick, splitY, 'right');
+            ctx.restore();
+
+            // Cotas reales en cm (hc y ht)
+            const h_cm = state.h / 10;
+            const hc_cm = (h_cm * neutralFrac).toFixed(2);
+            const ht_cm = (h_cm * (1 - neutralFrac)).toFixed(2);
+
+            const fractureMidY = topY + defl * 0.85;
+
+            drawCallout(
+                cx - 8,
+                fractureMidY + splitY * 0.45,
+                leftX - 14,
+                fractureMidY - 38,
+                `Compresión: hc = ${hc_cm} cm`,
+                '#f87171',
+                'left'
+            );
+
+            drawCallout(
+                cx + 8,
+                fractureMidY + splitY + (thick - splitY) * 0.55,
+                rightX + 14,
+                fractureMidY - 38,
+                `Tracción: ht = ${ht_cm} cm`,
+                '#60a5fa',
+                'right'
+            );
+
+            // Ventana de Zoom 2.5x en esquina inferior derecha
+            drawFractureZoomBox(canvasW, canvasH, thick, neutralFrac, hc_cm, ht_cm);
+        }
+
+        function drawWoodHalf(xStart, yTop, width, thick, splitY, side) {
+            const woodGrad = ctx.createLinearGradient(0, yTop, 0, yTop + thick);
+            woodGrad.addColorStop(0, '#d97706');
+            woodGrad.addColorStop(0.5, '#b45309');
+            woodGrad.addColorStop(1, '#78350f');
+
+            ctx.fillStyle = woodGrad;
+            ctx.strokeStyle = '#451a03';
+            ctx.lineWidth = 1.5;
+
+            if (side === 'left') {
+                const xEnd = xStart + width;
+                ctx.beginPath();
+                ctx.moveTo(xStart, yTop);
+                ctx.lineTo(xEnd - 2, yTop);
+                ctx.lineTo(xEnd + 3, yTop + splitY * 0.35);
+                ctx.lineTo(xEnd - 3, yTop + splitY * 0.70);
+                ctx.lineTo(xEnd, yTop + splitY);
+                ctx.lineTo(xEnd + 16, yTop + splitY + (thick - splitY) * 0.28);
+                ctx.lineTo(xEnd + 4, yTop + splitY + (thick - splitY) * 0.52);
+                ctx.lineTo(xEnd + 20, yTop + splitY + (thick - splitY) * 0.78);
+                ctx.lineTo(xEnd + 8, yTop + thick);
+                ctx.lineTo(xStart, yTop + thick);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#7f1d1d';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(xEnd - 6, yTop + 2);
+                ctx.lineTo(xEnd - 3, yTop + splitY - 2);
+                ctx.stroke();
+            } else {
+                const xRight = xStart + width;
+                ctx.beginPath();
+                ctx.moveTo(xRight, yTop);
+                ctx.lineTo(xStart + 2, yTop);
+                ctx.lineTo(xStart - 2, yTop + splitY * 0.35);
+                ctx.lineTo(xStart + 4, yTop + splitY * 0.70);
+                ctx.lineTo(xStart, yTop + splitY);
+                ctx.lineTo(xStart - 12, yTop + splitY + (thick - splitY) * 0.25);
+                ctx.lineTo(xStart - 2, yTop + splitY + (thick - splitY) * 0.50);
+                ctx.lineTo(xStart - 18, yTop + splitY + (thick - splitY) * 0.76);
+                ctx.lineTo(xStart - 6, yTop + thick);
+                ctx.lineTo(xRight, yTop + thick);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.strokeStyle = '#7f1d1d';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(xStart + 6, yTop + 2);
+                ctx.lineTo(xStart + 3, yTop + splitY - 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawCallout(targetX, targetY, labelX, labelY, text, color, align) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 1.2;
+
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            const elbowX = align === 'left' ? labelX + 16 : labelX - 16;
+            ctx.beginPath();
+            ctx.moveTo(targetX, targetY);
+            ctx.lineTo(elbowX, labelY);
+            ctx.lineTo(labelX, labelY);
+            ctx.stroke();
+
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            const textW = ctx.measureText(text).width;
+            const boxPad = 6;
+            const boxX = align === 'left' ? labelX - textW - boxPad * 2 : labelX;
+            const boxY = labelY - 11;
+
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, textW + boxPad * 2, 20, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.textAlign = 'left';
+            ctx.fillText(text, boxX + boxPad, labelY + 3);
+            ctx.restore();
+        }
+
+        function drawFractureZoomBox(canvasW, canvasH, thick, neutralFrac, hc_cm, ht_cm) {
+            const boxW = Math.min(230, canvasW * 0.46);
+            const boxH = 122;
+            const boxX = canvasW - boxW - 12;
+            const boxY = canvasH - boxH - 12;
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.94)';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('ZOOM 2.5x: SECCIÓN FRACTURADA', boxX + 10, boxY + 16);
+
+            const sampleTop = boxY + 26;
+            const sampleH = 82;
+            const sampleLeft = boxX + 24;
+            const sampleRight = boxX + boxW - 76;
+            const midBreak = (sampleLeft + sampleRight) / 2;
+            const splitZoomY = sampleTop + sampleH * neutralFrac;
+
+            // Zona superior aplastada (Compresión)
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.moveTo(sampleLeft, sampleTop);
+            ctx.lineTo(midBreak - 3, sampleTop);
+            ctx.lineTo(midBreak + 2, sampleTop + (splitZoomY - sampleTop) * 0.4);
+            ctx.lineTo(midBreak - 4, sampleTop + (splitZoomY - sampleTop) * 0.8);
+            ctx.lineTo(midBreak, splitZoomY);
+            ctx.lineTo(sampleLeft, splitZoomY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.moveTo(sampleRight, sampleTop);
+            ctx.lineTo(midBreak + 4, sampleTop);
+            ctx.lineTo(midBreak + 8, sampleTop + (splitZoomY - sampleTop) * 0.4);
+            ctx.lineTo(midBreak + 3, sampleTop + (splitZoomY - sampleTop) * 0.8);
+            ctx.lineTo(midBreak + 6, splitZoomY);
+            ctx.lineTo(sampleRight, splitZoomY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Zona inferior astillada (Tracción)
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.moveTo(sampleLeft, splitZoomY);
+            ctx.lineTo(midBreak, splitZoomY);
+            ctx.lineTo(midBreak + 14, splitZoomY + (sampleTop + sampleH - splitZoomY) * 0.3);
+            ctx.lineTo(midBreak + 2, splitZoomY + (sampleTop + sampleH - splitZoomY) * 0.6);
+            ctx.lineTo(midBreak + 18, splitZoomY + (sampleTop + sampleH - splitZoomY) * 0.85);
+            ctx.lineTo(midBreak + 6, sampleTop + sampleH);
+            ctx.lineTo(sampleLeft, sampleTop + sampleH);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.moveTo(sampleRight, splitZoomY);
+            ctx.lineTo(midBreak + 8, splitZoomY);
+            ctx.lineTo(midBreak + 20, splitZoomY + (sampleTop + sampleH - splitZoomY) * 0.3);
+            ctx.lineTo(midBreak + 10, splitZoomY + (sampleTop + sampleH - splitZoomY) * 0.6);
+            ctx.lineTo(midBreak + 24, splitZoomY + (sampleTop + sampleH - splitZoomY) * 0.85);
+            ctx.lineTo(midBreak + 14, sampleTop + sampleH);
+            ctx.lineTo(sampleRight, sampleTop + sampleH);
+            ctx.closePath();
+            ctx.fill();
+
+            // Línea de Eje Neutro Desplazado
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(sampleLeft - 6, splitZoomY);
+            ctx.lineTo(sampleRight + 8, splitZoomY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Cotas verticales hc y ht en cm
+            const cotaX = sampleRight + 12;
+            ctx.strokeStyle = '#f87171';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(cotaX, sampleTop);
+            ctx.lineTo(cotaX, splitZoomY - 2);
+            ctx.stroke();
+            ctx.fillStyle = '#f87171';
+            ctx.font = 'bold 9.5px JetBrains Mono, monospace';
+            ctx.fillText(`hc=${hc_cm}cm`, cotaX + 4, (sampleTop + splitZoomY) / 2 + 3);
+
+            ctx.strokeStyle = '#60a5fa';
+            ctx.beginPath();
+            ctx.moveTo(cotaX, splitZoomY + 2);
+            ctx.lineTo(cotaX, sampleTop + sampleH);
+            ctx.stroke();
+            ctx.fillStyle = '#60a5fa';
+            ctx.fillText(`ht=${ht_cm}cm`, cotaX + 4, (splitZoomY + sampleTop + sampleH) / 2 + 3);
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 6. EVENTOS E INICIALIZACIÓN
+        // =========================================================================
+        buttons.loadFine.addEventListener('click', () => applyLoadIncrement(0.25));
+        buttons.loadStd.addEventListener('click', () => applyLoadIncrement(0.50));
+        buttons.reset.addEventListener('click', () => {
+            resetSimulation(false);
+            showToast(`Nueva probeta cargada (${state.specimenId}).`);
+        });
+        buttons.applyNew.addEventListener('click', () => {
+            resetSimulation(true);
+            showToast(`Dimensiones aplicadas. Probeta ${state.specimenId} lista.`);
+        });
+        buttons.csv.addEventListener('click', exportToCSV);
+        buttons.closeAlert.addEventListener('click', () => {
+            displays.alertOverlay.classList.add('hidden');
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        window.onload = function () {
+            resetSimulation(true);
+            resizeCanvas();
+        };
+    </script>
+</body>
+</html>
